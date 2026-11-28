@@ -1,0 +1,31 @@
+study:
+  name: asoca_zeroshot_external_v1_1
+  version: "1.1.0"
+  amendment_id: "BENCHMARK_PREREGISTRATION_Section8_ASOCA_ZeroShot"
+  strategy_a_config: "retrain_v1_1/configs/strategy_a.yaml"
+  locked_recipes_path: "retrain_v1_1/results/locked_recipes.json"
+  cache_nifti_dir: "retrain_v1_1/cache/asoca_las_nifti"
+  results_dir: "retrain_v1_1/results_asoca_zeroshot"
+
+dataset:
+  asoca_root: "C:/Asoca Dataset"
+  subgroups: ["Diseased", "Normal"]
+  ctca_subdir: "CTCA"
+  annotation_subdir: "Annotations"
+  ignore_prefixes: ["Testset_"]
+  target_orientation: "LAS"
+
+evaluation:
+  models_priority_order:
+    - "rasnet_v1_1"
+    - "segresnet_v1_1"
+    - "nnunet_v2"
+    - "vnet_v1_1"
+    - "ablation_no_attn_v1_1"
+    - "ablation_no_ds_v1_1"
+  primary_recipe: "R4_tuned_tta8_top2"
+  keep_top_k: 2
+  connectivity: 26
+  bootstrap_resamples: 10000
+  bootstrap_seed: 42
+  ni_margin: -0.005

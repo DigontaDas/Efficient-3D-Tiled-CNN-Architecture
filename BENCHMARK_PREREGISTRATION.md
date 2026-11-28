@@ -158,5 +158,43 @@ All new checkpoint SHA-256 digests will be recorded in `CHECKPOINTS.md` upon com
 - **Recipes:** Primary **`R4_tuned_tta8_top2`**; secondary descriptive `R1_raw_1pass`, `R2_raw_tta8`, `R3_tuned_1pass_top2`.
 - **Statistics (`N = 150` retrospective Test-150):** Two-sided paired Wilcoxon signed-rank tests, Holm-Bonferroni within family (`FA_primary_rasnet_vs_nnunet`: Precision/HD95/ASD; `FB_rasnet_vs_segresnet`: Dice/Precision/HD95/clDice; `FC_rasnet_vs_vnet`: Dice/Precision/HD95/clDice; `FD_secondary_rasnet_vs_nnunet`: Dice/clDice/Recall; `FE_ablations_vs_rasnet`: `rasnet_v1_1` vs `ablation_no_attn_v1_1` & `ablation_no_ds_v1_1` on Dice/Precision/HD95/clDice), **`10,000`-resample** percentile bootstrap 95% CIs (seed `42`), Dice non-inferiority vs `nnU-Net V2` (`margin = -0.005`), explicit empty-prediction counts (`n_empty_pred`, `precision_strict_mean`), and RTX 4080 SUPER single-patch GFLOPs/VRAM + `n = 10` Val full-volume runtime (`sw_batch_size` disclosed).
 
+---
+
+## 8. Amendment: Zero-Shot External Cross-Dataset Validation on ASOCA (`retrain_v1_1/results_asoca_zeroshot`, Dated `2026-11-29`)
+
+- **Status:** **APPROVED & SIGNED OFF BY USER on `2026-11-29`** (committed locally with `git.dirty_code = false` prior to executing ASOCA inference on the GPU).
+- **Epistemic Status:** **True Zero-Shot External Cross-Dataset Validation** on an independent, previously untouched clinical CCTA cohort (ASOCA: Automated Segmentation of Coronary Arteries). Zero retraining, zero fine-tuning, zero architecture changes, and **strictly zero threshold or post-processing tuning** are performed on ASOCA.
+- **Strict Isolation & Config-Only Path (Rules 1 & 9):**
+  - The ASOCA dataset root (`asoca_root: "C:/Asoca Dataset"`) is stored **exclusively** in `retrain_v1_1/configs/asoca_zeroshot.yaml` (overrideable via `ASOCA_DATA_ROOT`), never hardcoded in Python source.
+  - All converted `LAS` NIfTI files write strictly to gitignored `retrain_v1_1/cache/asoca_las_nifti/`.
+  - All evaluation results, manifests, statistics, and figures write strictly to the brand-new directory `retrain_v1_1/results_asoca_zeroshot/`. Zero v1 checkpoints, zero protected `results/` directories, zero `Rasnet-v2/` files, and zero existing `retrain_v1_1/results/` files (including `locked_recipes.json`) are modified or overwritten.
+
+### 8.1 Dataset Audit, Exclusion Rule & Symmetric `LPS -> LAS` Format Parity
+- **Scope:** Audit all `40` labeled `(CTCA, Annotations)` pairs under `Diseased/{CTCA,Annotations}` (`20` cases: `Diseased_1`–`Diseased_20`) and `Normal/{CTCA,Annotations}` (`20` cases: `Normal_1`–`Normal_20`). Unlabeled challenge test folders (`Testset_Disease/`, `Testset_Normal/`) are **strictly ignored**.
+- **Pre-Declared Exclusion Rule:** Any labeled case whose CTCA or annotation `.nrrd` is missing, unreadable/corrupt (specifically `Normal/CTCA/Normal_13.nrrd`, absent due to the upstream `CompressedVersion-001.zip` CRC-32 extraction error), fails image-label geometry matching (`size`, `spacing`, `origin`, `direction`), or has non-finite intensities / invalid labels is logged explicitly under `excluded_cases` in `retrain_v1_1/results_asoca_zeroshot/asoca_manifest.json` and excluded without aborting. All verified intact pairs (`N = 39`: `20` Diseased + `19` Normal; or `N = 40` if `Normal_13.nrrd` is later repaired) are evaluated identically across all models.
+- **Orientation & Format Parity (`LPS -> LAS`):** ASOCA `.nrrd` volumes are stored in `LPS` orientation, whereas ImageCAS NIfTI volumes (on which all 6 models were trained) are stored in `LAS` orientation. Every intact `(image, label)` pair is symmetrically reoriented via `SimpleITK.DICOMOrient(..., "LAS")` and atomically exported as NIfTI (`<case_id>_0000.nii.gz` and `<case_id>.nii.gz`) into `retrain_v1_1/cache/asoca_las_nifti/`. Automated verification confirms `"LAS"` orientation, preserved physical voxel spacing, exact foreground voxel-count invariance, and exact image-label geometric alignment before any model runs.
+
+### 8.2 Frozen Model Roster, Zero-Tuning Threshold Reuse & Inference Symmetry
+- **Frozen Models (Evaluated in Exact Priority Order with Crash-Safe Per-Case Resume):**
+  1. `rasnet_v1_1` (`retrain_v1_1/checkpoints/rasnet_v1_1/best_model.pth`, SHA-256 `efa09087...`)
+  2. `segresnet_v1_1` (`retrain_v1_1/checkpoints/segresnet_v1_1/best_model.pth`, SHA-256 `a512e2f7...`)
+  3. `nnunet_v2` (frozen 200-epoch `checkpoint_best.pth`, SHA-256 `9accddf2...`)
+  4. `vnet_v1_1` (`retrain_v1_1/checkpoints/vnet_v1_1/best_model.pth`, SHA-256 `f7f85772...`)
+  5. `ablation_no_attn_v1_1` (`retrain_v1_1/checkpoints/ablation_no_attn_v1_1/best_model.pth`, SHA-256 `a146dda1...`)
+  6. `ablation_no_ds_v1_1` (`retrain_v1_1/checkpoints/ablation_no_ds_v1_1/best_model.pth`, SHA-256 `819f4035...`)
+- **Zero Tuning on ASOCA:** Every model reuses its already-committed ImageCAS `Val-94` locked thresholds (`tau*`) loaded directly from `retrain_v1_1/results/locked_recipes.json` (verified against `retrain_v1_1/results/locked_recipes.sha256` and `assert_lock_committed()`).
+- **Symmetric Inference & Recipes:** Identical `0.50` overlap Gaussian sliding window (`σ = 0.125 × patch`), identical 8-pass logit-averaged mirroring TTA, identical 26-connected Top-2 CC post-processing, identical `surface-v1` metrics (`benchmark/metrics.py`), and strict empty-prediction accounting (`n_empty_pred`, `precision_strict_mean`, `n_excluded_nan`; empty predictions are never dropped silently). Recipes evaluated per case: `R1_raw_1pass`, `R2_raw_tta8`, `R3_tuned_1pass_top2`, and **primary `R4_tuned_tta8_top2`**.
+
+### 8.3 Pre-Declared Statistical Families, Subgroup Stratification & Deliverables
+- **Hypothesis Families (Mirrored Verbatim from Strategy A §7.3, Holm-Bonferroni Within Family):**
+  - `FA_primary_rasnet_vs_nnunet`: `rasnet_v1_1` vs `nnunet_v2` on Precision (`↑`), HD95 (`↓`), ASD (`↓`).
+  - `FB_rasnet_vs_segresnet`: `rasnet_v1_1` vs `segresnet_v1_1` on Dice (`↑`), Precision (`↑`), HD95 (`↓`), clDice (`↑`).
+  - `FC_rasnet_vs_vnet`: `rasnet_v1_1` vs `vnet_v1_1` on Dice (`↑`), Precision (`↑`), HD95 (`↓`), clDice (`↑`).
+  - `FD_secondary_rasnet_vs_nnunet`: `rasnet_v1_1` vs `nnunet_v2` on Dice (`↑`), clDice (`↑`), Recall (`↑`).
+  - `FE_ablations_vs_rasnet`: `rasnet_v1_1` vs `ablation_no_attn_v1_1` and `ablation_no_ds_v1_1` on Dice (`↑`), Precision (`↑`), HD95 (`↓`), clDice (`↑`).
+- **Non-Inferiority & Stratification:** Paired Dice non-inferiority (`rasnet_v1_1 − nnunet_v2`, margin **`-0.005`**, `10,000`-resample percentile bootstrap 95% CI, seed `42`). All summary tables, hypothesis families, and non-inferiority tests are reported **Overall** (`N = 39/40`) and stratified by **`Normal`** (`N = 19/20`) and **`Diseased`** (`N = 20`) subgroups.
+- **Required Deliverables in `retrain_v1_1/results_asoca_zeroshot/`:** `asoca_manifest.json`, `asoca_per_case.csv`, `asoca_summary_overall.csv`, `asoca_summary_by_subgroup.csv`, `asoca_paired_stats_families.csv`, `asoca_noninferiority_rasnet_vs_nnunet_dice.csv`, `ASOCA_ZEROSHOT_RESULTS.md`, and 3 publication figures (overall R4 Dice boxplots, Normal vs Diseased subgroup comparison, paired `rasnet_v1_1 − nnunet_v2` Dice diff histogram).
+
+
 
 
