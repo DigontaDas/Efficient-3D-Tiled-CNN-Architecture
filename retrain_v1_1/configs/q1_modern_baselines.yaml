@@ -1,0 +1,57 @@
+study:
+  name: q1_modern_baselines_v1_1
+  version: "1.1.0"
+  amendment_id: "BENCHMARK_PREREGISTRATION_Section9_Q1_Modern_Baselines"
+  study_dir: "retrain_v1_1"
+  strategy_a_config: "retrain_v1_1/configs/strategy_a.yaml"
+  asoca_config: "retrain_v1_1/configs/asoca_zeroshot.yaml"
+  results_dir: "retrain_v1_1/results_q1_modern_baselines"
+  existing_imagecas_per_case_csv: "retrain_v1_1/results/test_per_case.csv"
+  existing_imagecas_timing_csv: "retrain_v1_1/results/timing_summary.csv"
+  existing_asoca_per_case_csv: "retrain_v1_1/results_asoca_zeroshot/asoca_per_case.csv"
+  existing_asoca_manifest_json: "retrain_v1_1/results_asoca_zeroshot/asoca_manifest.json"
+  seed: 42
+
+models:
+  - name: "swinunetr_v1_1"
+    arch: "swinunetr"
+    feature_size: 48
+    use_checkpoint: true
+    enable_ds: false
+    ds_weights: []
+    train: true
+  - name: "mednext_s_v1_1"
+    arch: "mednext_s"
+    kernel_size: 3
+    use_checkpoint: true
+    enable_ds: true
+    # Native Roy et al. MICCAI 2023 MedNeXt-S 4-scale halved DS weights (1/2, 1/4, 1/8, 1/16)
+    ds_weights: [0.50, 0.25, 0.125, 0.0625]
+    train: true
+
+evaluation:
+  models_order:
+    - "swinunetr_v1_1"
+    - "mednext_s_v1_1"
+  all_eight_models_order:
+    - "rasnet_v1_1"
+    - "segresnet_v1_1"
+    - "nnunet_v2"
+    - "mednext_s_v1_1"
+    - "swinunetr_v1_1"
+    - "vnet_v1_1"
+    - "ablation_no_attn_v1_1"
+    - "ablation_no_ds_v1_1"
+  primary_recipe: "R4_tuned_tta8_top2"
+  keep_top_k: 2
+  connectivity: 26
+  bootstrap_resamples: 10000
+  bootstrap_seed: 42
+  ni_margin: -0.005
+  timing_val_cases: 10
+  overlay_models:
+    - "rasnet_v1_1"
+    - "segresnet_v1_1"
+    - "nnunet_v2"
+    - "mednext_s_v1_1"
+    - "swinunetr_v1_1"

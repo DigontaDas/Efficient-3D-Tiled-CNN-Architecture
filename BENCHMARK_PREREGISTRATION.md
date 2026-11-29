@@ -195,6 +195,37 @@ All new checkpoint SHA-256 digests will be recorded in `CHECKPOINTS.md` upon com
 - **Non-Inferiority & Stratification:** Paired Dice non-inferiority (`rasnet_v1_1 − nnunet_v2`, margin **`-0.005`**, `10,000`-resample percentile bootstrap 95% CI, seed `42`). All summary tables, hypothesis families, and non-inferiority tests are reported **Overall** (`N = 39/40`) and stratified by **`Normal`** (`N = 19/20`) and **`Diseased`** (`N = 20`) subgroups.
 - **Required Deliverables in `retrain_v1_1/results_asoca_zeroshot/`:** `asoca_manifest.json`, `asoca_per_case.csv`, `asoca_summary_overall.csv`, `asoca_summary_by_subgroup.csv`, `asoca_paired_stats_families.csv`, `asoca_noninferiority_rasnet_vs_nnunet_dice.csv`, `ASOCA_ZEROSHOT_RESULTS.md`, and 3 publication figures (overall R4 Dice boxplots, Normal vs Diseased subgroup comparison, paired `rasnet_v1_1 − nnunet_v2` Dice diff histogram).
 
+---
+
+## 9. Amendment: Q1 Modern Baselines Supplement — `SwinUNETR` & `MedNeXt-S`, Efficiency & Qualitative Analysis (`retrain_v1_1/results_q1_modern_baselines`, Dated `2026-11-29`)
+
+- **Status:** **DRAFT — AWAITING EXPLICIT USER APPROVAL** (not yet committed or executed on GPU; per Rule 2, no Epoch 1 training runs until user approves and the amendment + code + tests are committed with `git.dirty_code = false`).
+- **Objective:** Benchmark `rasnet_v1_1` (`4.707 M` params) head-to-head against two canonical modern 3D medical segmentation architectures representing the Transformer and modernized ConvNeXt-CNN paradigms — **MONAI `SwinUNETR`** (`62.187 M` params) and **MONAI `MedNeXt-S`** (`5.553 M` params, Roy et al. MICCAI 2023) — under the **exact Strategy A training, validation-lock, retrospective ImageCAS Test-150, and zero-shot ASOCA (`N = 39`) protocols**, plus an 8-model single-patch GFLOPs/VRAM efficiency benchmark and publication-ready qualitative 3D/slice overlays.
+- **Strict Isolation (Rule 9):** Zero modifications or overwrites to frozen v1 checkpoints, protected `results/` directories, `Rasnet-v2/`, `retrain_v1_1/results/` (including `locked_recipes.json` + `.sha256` and `test_per_case.csv`), or `retrain_v1_1/results_asoca_zeroshot/`. All new checkpoints write to `retrain_v1_1/checkpoints/{swinunetr_v1_1,mednext_s_v1_1}/`, logs to `retrain_v1_1/logs/{swinunetr_v1_1,mednext_s_v1_1}/`, and all new evaluation outputs/locks/tables/figures write exclusively to **`retrain_v1_1/results_q1_modern_baselines/`**. Existing frozen Strategy A (`6` models) CSVs are read strictly read-only to produce combined 8-model tables and paired statistics.
+
+### 9.1 Modern Baseline Specifications (Trained Identically to Strategy A §7, Seed `42`, `200` Epochs)
+| Model ID | Architecture (MONAI `1.6.1`) | Params | Deep Supervision & Memory Hygiene | Shared Training Recipe (Identical to §7) |
+| :--- | :--- | :---: | :--- | :--- |
+| `swinunetr_v1_1` | `SwinUNETR(in_channels=1, out_channels=2, feature_size=48, spatial_dims=3, use_checkpoint=True)` | `62,186,708` (`62.187 M`) | Single full-res head (`DiceCELoss(batch=True)`); built-in `use_checkpoint=True` (`12.7 GB` peak VRAM at `bs=2`, exact mathematical parity) | Reuses frozen transform-hashed cache `tf_ac5dfd145db81bfa`, spacing `[0.3496, 0.3496, 0.5] mm`, patch `160×160×96`, CTNormalization, full 3D augs, `batch_size=2`, `250` steps/ep × `200` ep, `AdamW(lr=3e-4, wd=1e-5)`, 5-ep warmup cosine (`eta_min=1e-6`), `clip_grad_norm_(1.0)`, `bfloat16` AMP, full Val-94 every `20` ep, full atomic resume `latest_state.pt` |
+| `mednext_s_v1_1` | `MedNeXtS(in_channels=1, out_channels=2, kernel_size=3, deep_supervision=True)` (`init_filters=32`, `exp_r=2`, `blocks=(2,2,2,2)`, `use_residual_connection=True`, `norm_type='group'`) | `5,552,842` (`5.553 M`) | Native 4-scale halved DS weights `(1.0, 0.5, 0.25, 0.125, 0.0625) / 1.9375` using identical `DiceCELoss(batch=True)` + `max_pool3d` GT downsampling; stage-level `torch.utils.checkpoint(..., use_reentrant=False)` (`7.67 GB` peak VRAM at `bs=2`, exact mathematical parity) | Identical to above |
+
+- **Hardware-Verified Parity Note:** Gradient checkpointing changes **only** activation memory recomputation; forward outputs, `batch_size = 2` `BatchDice` statistics, gradients, and optimizer steps are mathematically identical. Both models also run inference at the exact matched `sw_batch_size = 4` (`13.38 GB` for `SwinUNETR`, `8.36 GB` for `MedNeXt-S` on RTX 4080 SUPER).
+
+### 9.2 Symmetric Val-94 Lock, Retrospective Test-150 & Zero-Shot ASOCA Protocol
+- **Val-94 Lock (`locked_recipes_modern.json` + `.sha256`):** Identical widened grid $\tau \in \{0.10, 0.15, \dots, 0.70\}$ (`13` levels), `0.50` overlap Gaussian SW (`σ = 0.125 × patch`), 8-pass logit-averaged TTA, 26-connected Top-2 CC, maximizing mean Val-94 Dice (`tie_breaker: closest_to_0.50_then_lower`). Committed locally (`assert_lock_committed()`) **before** any Test-150 or ASOCA inference.
+- **ImageCAS Test-150 (`N = 150`, Retrospective):** One-shot evaluation of `R1_raw_1pass`, `R2_raw_tta8`, `R3_tuned_1pass_top2`, and primary **`R4_tuned_tta8_top2`** using `surface-v1` metrics, strict empty-prediction accounting, and Val-only `n = 10` + 1 warm-up full-volume timing/VRAM.
+- **ASOCA Zero-Shot External (`N = 39`, Untouched):** Strictly zero tuning on ASOCA; reuses `locked_recipes_modern.json` on the exact verified `N = 39` (`20` Diseased + `19` Normal; `Normal_13` excluded) `LAS` NIfTI pairs from `asoca_manifest.json`.
+
+### 9.3 Pre-Declared Modern-Baseline Hypothesis Families, Efficiency & Qualitative Deliverables
+- **Hypothesis Families (Primary `R4`, Holm-Bonferroni within family, `10,000`-bootstrap 95% CIs seed `42`, reported for ImageCAS Test-150 and ASOCA Overall/Diseased/Normal):**
+  - `FG_rasnet_vs_swinunetr`: `rasnet_v1_1` vs `swinunetr_v1_1` on Dice (`↑`), Precision (`↑`), HD95 (`↓`), clDice (`↑`).
+  - `FH_rasnet_vs_mednext_s`: `rasnet_v1_1` vs `mednext_s_v1_1` on Dice (`↑`), Precision (`↑`), HD95 (`↓`), clDice (`↑`).
+  - **Paired Dice Non-Inferiority (`margin = -0.005`):** `rasnet_v1_1 − swinunetr_v1_1` and `rasnet_v1_1 − mednext_s_v1_1` (reporting both `non_inferior` and `superior` honestly regardless of direction).
+- **Q1 Efficiency & Qualitative Deliverables (in `retrain_v1_1/results_q1_modern_baselines/`):**
+  - `patch_efficiency_8models_rtx4080super.csv`: exact parameter count, checkpoint size (MB), single-patch GFLOPs (`(1, 1, 160, 160, 96)` MONAI / `(1, 1, 96, 160, 160)` nnU-Net), single-patch latency (ms), single-patch peak VRAM (MB), and full-volume Val runtime (`1-pass` & `TTA-8`) across all **8 models**.
+  - Combined 8-model tables & report (`Q1_MODERN_BASELINES_RESULTS.md`, `summary_imagecas_8models.csv`, `summary_asoca_overall_8models.csv`, `summary_asoca_subgroup_8models.csv`, `paired_stats_modern_families.csv`, `noninferiority_rasnet_vs_modern_dice.csv`), Pareto plot (Dice vs Params / GFLOPs), and qualitative 3D MIP + axial-slice error-map overlays (`qualitative_overlays/`: TP green / FP red / FN blue) for representative ImageCAS (median, RASNet-gain, challenging) and ASOCA (Normal + Diseased lumen-width shift) cases.
+
+
 
 
 
