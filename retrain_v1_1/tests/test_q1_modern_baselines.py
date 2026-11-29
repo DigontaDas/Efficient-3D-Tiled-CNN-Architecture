@@ -322,3 +322,29 @@ def test_crash_safe_epoch_resume_and_csv_tail_repair(tmp_path: Path):
         device_str="cpu", queue_status_path=q_status,
     )
     assert res_skip["best_model_sha256"] == res_done["best_model_sha256"]
+
+
+def test_exact_batchdice_microbatch_gradient_parity():
+    """exact_batchdice_microbatch_backward matches single-shot bs=2 BatchDice+CE loss & gradients."""
+    torch.manual_seed(0)
+    m_ref = q1.build_modern_baseline_model(arch="swinunetr", feature_size=12, use_checkpoint=True)
+    m_mb = q1.build_modern_baseline_model(arch="swinunetr", feature_size=12, use_checkpoint=True)
+    m_mb.load_state_dict(m_ref.state_dict(), strict=True)
+    m_ref.train()
+    m_mb.train()
+
+    imgs = torch.randn(2, 1, 64, 32, 32)
+    lbls = torch.randint(0, 2, (2, 1, 64, 32, 32))
+
+    crit = q1.FlexibleMultiScaleDiceCEDSLoss(main_weight=1.0, aux_weights=())
+    l_ref = crit(m_ref(imgs), lbls)
+    l_ref.backward()
+
+    l_mb = q1.exact_batchdice_microbatch_backward(
+        model=m_mb, imgs=imgs, lbls=lbls, amp_dtype=torch.float32, amp_enabled=False
+    )
+    assert abs(l_mb - float(l_ref.item())) < 1e-5
+    for (n1, p1), (n2, p2) in zip(m_ref.named_parameters(), m_mb.named_parameters()):
+        assert n1 == n2
+        assert p1.grad is not None and p2.grad is not None
+        assert torch.allclose(p1.grad, p2.grad, atol=1e-4), f"Grad mismatch in {n1}"

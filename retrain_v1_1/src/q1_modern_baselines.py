@@ -27,6 +27,7 @@ import pandas as pd
 import SimpleITK as sitk
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 import yaml
 from monai.inferers import sliding_window_inference
 from monai.losses import DiceCELoss
@@ -212,6 +213,86 @@ class FlexibleMultiScaleDiceCEDSLoss(nn.Module):
             if self.normalize_by_sum and weight_sum > 0.0:
                 total = total / weight_sum
             return total
+
+
+def _dice_ce_stats_single(
+    logits_f32: torch.Tensor,
+    tgt_long: torch.Tensor,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Per-sample (intersection, denominator, CE) matching MONAI DiceCELoss(batch=True)."""
+    probs_fg = torch.softmax(logits_f32, dim=1)[:, 1]
+    tgt_fg = (tgt_long[:, 0] == 1).float()
+    inter = (probs_fg * tgt_fg).sum()
+    denom = probs_fg.sum() + tgt_fg.sum()
+    ce = F.cross_entropy(logits_f32, tgt_long[:, 0])
+    return inter, denom, ce
+
+
+def exact_batchdice_microbatch_backward(
+    model: nn.Module,
+    imgs: torch.Tensor,
+    lbls: torch.Tensor,
+    amp_dtype: torch.dtype,
+    amp_enabled: bool,
+    scaler: torch.amp.GradScaler | None = None,
+    use_scaler: bool = False,
+    smooth: float = 1e-5,
+) -> float:
+    """Exact mathematical BatchDice+CE backward via micro-batch=1 accumulation (zero approximation).
+
+    Valid for models with sample-independent normalization (InstanceNorm/LayerNorm) and zero dropout.
+    Matches single-shot batch_size=B DiceCELoss(batch=True) gradients to floating-point precision
+    (<1e-5) while halving peak activation VRAM to avoid 16 GB WDDM shared-memory paging.
+    """
+    bsz = int(imgs.shape[0])
+    # Pre-compute detached BatchDice stats for samples 1..B-1 under no_grad
+    cached_i: list[torch.Tensor] = [torch.zeros((), device=imgs.device, dtype=torch.float32)] * bsz
+    cached_d: list[torch.Tensor] = [torch.zeros((), device=imgs.device, dtype=torch.float32)] * bsz
+    for k in range(1, bsz):
+        with torch.no_grad(), torch.amp.autocast("cuda", dtype=amp_dtype, enabled=amp_enabled):
+            out_ng = model(imgs[k : k + 1])
+            if isinstance(out_ng, (tuple, list)):
+                out_ng = out_ng[0]
+        with torch.amp.autocast("cuda", enabled=False):
+            ik, dk, _ = _dice_ce_stats_single(out_ng.float(), lbls[k : k + 1].long())
+            cached_i[k] = ik.detach()
+            cached_d[k] = dk.detach()
+        del out_ng
+
+    ce_vals: list[float] = []
+    for k in range(bsz):
+        with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=amp_enabled):
+            out_k = model(imgs[k : k + 1])
+            if isinstance(out_k, (tuple, list)):
+                out_k = out_k[0]
+        with torch.amp.autocast("cuda", enabled=False):
+            ik, dk, cek = _dice_ce_stats_single(out_k.float(), lbls[k : k + 1].long())
+            cached_i[k] = ik.detach()
+            cached_d[k] = dk.detach()
+            other_i = sum((cached_i[j] for j in range(bsz) if j != k), torch.zeros((), device=imgs.device, dtype=torch.float32))
+            other_d = sum((cached_d[j] for j in range(bsz) if j != k), torch.zeros((), device=imgs.device, dtype=torch.float32))
+            loss_k = (1.0 - (2.0 * (ik + other_i) + smooth) / (dk + other_d + smooth)) + (1.0 / bsz) * cek
+            if not torch.isfinite(loss_k):
+                return float("nan")
+            ce_vals.append(float(cek.detach().item()))
+        if use_scaler and scaler is not None:
+            scaler.scale(loss_k).backward()
+        else:
+            loss_k.backward()
+        del out_k, ik, dk, cek, loss_k
+
+    tot_i = sum(cached_i, torch.zeros((), device=imgs.device, dtype=torch.float32))
+    tot_d = sum(cached_d, torch.zeros((), device=imgs.device, dtype=torch.float32))
+    dice_loss = float((1.0 - (2.0 * tot_i + smooth) / (tot_d + smooth)).item())
+    return dice_loss + float(sum(ce_vals) / bsz)
+
+
+def _model_sw_batch_size(q1_cfg: dict[str, Any], strategy_cfg: dict[str, Any], model_name: str) -> int:
+    default_bs = int(strategy_cfg["evaluation"]["sw_batch_size"])
+    for spec in q1_cfg.get("models", []):
+        if spec["name"] == model_name and "sw_batch_size" in spec:
+            return int(spec["sw_batch_size"])
+    return default_bs
 
 
 def build_modern_baseline_model(
@@ -440,36 +521,64 @@ def train_modern_model(
         model.train()
         loss_sum = 0.0
         n_batches = 0
+        use_exact_mb = bool(model_spec.get("exact_batchdice_microbatch", False)) and (batch_size > 1) and not bool(model_spec.get("enable_ds", False))
         for _ in range(steps_per_ep):
             imgs, lbls = next(loader_iter)
             imgs = imgs.to(device, non_blocking=(device.type == "cuda"))
             lbls = lbls.to(device, non_blocking=(device.type == "cuda"))
             optimizer.zero_grad(set_to_none=True)
 
-            with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=amp_enabled):
-                outputs = model(imgs)
-                loss = criterion(outputs, lbls)
-
-            if not torch.isfinite(loss):
-                nonfinite_streak += 1
-                if nonfinite_streak >= 5:
-                    raise RuntimeError(f"Non-finite loss for 5 consecutive steps in {model_spec['name']} ep {epoch}")
-                continue
-            nonfinite_streak = 0
-
-            if use_scaler:
-                scaler.scale(loss).backward()
-                scaler.unscale_(optimizer)
-                torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=grad_clip)
-                scaler.step(optimizer)
-                scaler.update()
+            if use_exact_mb:
+                step_loss_val = exact_batchdice_microbatch_backward(
+                    model=model,
+                    imgs=imgs,
+                    lbls=lbls,
+                    amp_dtype=amp_dtype,
+                    amp_enabled=amp_enabled,
+                    scaler=scaler,
+                    use_scaler=use_scaler,
+                )
+                if not np.isfinite(step_loss_val):
+                    nonfinite_streak += 1
+                    optimizer.zero_grad(set_to_none=True)
+                    if nonfinite_streak >= 5:
+                        raise RuntimeError(f"Non-finite loss for 5 consecutive steps in {model_spec['name']} ep {epoch}")
+                    continue
+                nonfinite_streak = 0
+                if use_scaler:
+                    scaler.unscale_(optimizer)
+                    torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=grad_clip)
+                    scaler.step(optimizer)
+                    scaler.update()
+                else:
+                    torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=grad_clip)
+                    optimizer.step()
             else:
-                loss.backward()
-                torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=grad_clip)
-                optimizer.step()
+                with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=amp_enabled):
+                    outputs = model(imgs)
+                    loss = criterion(outputs, lbls)
+
+                if not torch.isfinite(loss):
+                    nonfinite_streak += 1
+                    if nonfinite_streak >= 5:
+                        raise RuntimeError(f"Non-finite loss for 5 consecutive steps in {model_spec['name']} ep {epoch}")
+                    continue
+                nonfinite_streak = 0
+
+                if use_scaler:
+                    scaler.scale(loss).backward()
+                    scaler.unscale_(optimizer)
+                    torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=grad_clip)
+                    scaler.step(optimizer)
+                    scaler.update()
+                else:
+                    loss.backward()
+                    torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=grad_clip)
+                    optimizer.step()
+                step_loss_val = float(loss.item())
             scheduler.step()
 
-            loss_sum += float(loss.item())
+            loss_sum += step_loss_val
             n_batches += 1
             global_step += 1
 
@@ -482,6 +591,7 @@ def train_modern_model(
             if device.type == "cuda":
                 torch.cuda.empty_cache()
                 check_disk_headroom_gb(ckpt_dir, min_free_gb=min_free_gb)
+            val_sw_bs = int(model_spec.get("sw_batch_size", tr_cfg.get("val_sw_batch_size", 4)))
             val_dice, val_soft_loss = evaluate_cached_val(
                 model=model,
                 val_ids=val_ids,
@@ -489,7 +599,7 @@ def train_modern_model(
                 roi_size_xyz=roi_size_xyz,
                 sw_overlap=float(tr_cfg.get("val_sw_overlap", 0.50)),
                 sw_mode=str(tr_cfg.get("val_sw_mode", "gaussian")),
-                sw_batch_size=int(tr_cfg.get("val_sw_batch_size", 4)),
+                sw_batch_size=val_sw_bs,
                 device=device,
                 amp_dtype=amp_dtype,
             )
@@ -885,7 +995,8 @@ def run_stage_val_modern(
             print(f"[q1/val] {m}: all {len(val_ids)} cases already done", flush=True)
             continue
         model_obj, meta = load_modern_model_for_eval(q1_cfg, m, repo_root, device)
-        print(f"[q1/val] {m}: running {len(todo)}/{len(val_ids)} cases (ckpt={meta['checkpoint_sha256'][:12]})", flush=True)
+        sw_bs = _model_sw_batch_size(q1_cfg, strategy_cfg, m)
+        print(f"[q1/val] {m}: running {len(todo)}/{len(val_ids)} cases (sw_bs={sw_bs}, ckpt={meta['checkpoint_sha256'][:12]})", flush=True)
         t0 = time.time()
         for idx, cid in enumerate(todo, 1):
             img_p, lbl_p = pairs[cid]
@@ -893,7 +1004,7 @@ def run_stage_val_modern(
             p1, p8 = infer_monai_v11_1pass_and_tta8(
                 model_obj, img_p, transform, roi_xyz,
                 float(eval_cfg["sw_overlap"]), str(eval_cfg["sw_mode"]),
-                float(eval_cfg.get("sw_sigma_scale", 0.125)), int(eval_cfg["sw_batch_size"]), device,
+                float(eval_cfg.get("sw_sigma_scale", 0.125)), sw_bs, device,
             )
             rows = score_val_grid_v11(p1, gt_zyx, sp_zyx, m, cid, "sw050_gauss_1pass")
             rows += score_val_grid_v11(p8, gt_zyx, sp_zyx, m, cid, "sw050_gauss_tta8")
@@ -937,7 +1048,8 @@ def run_stage_test_modern(
             print(f"[q1/test] {m}: all {len(test_ids)} cases already done", flush=True)
             continue
         model_obj, meta = load_modern_model_for_eval(q1_cfg, m, repo_root, device)
-        print(f"[q1/test] {m}: running {len(todo)}/{len(test_ids)} cases (lock={sha[:12]}, ckpt={meta['checkpoint_sha256'][:12]})", flush=True)
+        sw_bs = _model_sw_batch_size(q1_cfg, strategy_cfg, m)
+        print(f"[q1/test] {m}: running {len(todo)}/{len(test_ids)} cases (sw_bs={sw_bs}, lock={sha[:12]}, ckpt={meta['checkpoint_sha256'][:12]})", flush=True)
         t0 = time.time()
         for idx, cid in enumerate(todo, 1):
             img_p, lbl_p = pairs[cid]
@@ -945,7 +1057,7 @@ def run_stage_test_modern(
             p1, p8 = infer_monai_v11_1pass_and_tta8(
                 model_obj, img_p, transform, roi_xyz,
                 float(eval_cfg["sw_overlap"]), str(eval_cfg["sw_mode"]),
-                float(eval_cfg.get("sw_sigma_scale", 0.125)), int(eval_cfg["sw_batch_size"]), device,
+                float(eval_cfg.get("sw_sigma_scale", 0.125)), sw_bs, device,
             )
             rows = evaluate_four_recipes_case(m, cid, p1, p8, gt_zyx, sp_zyx, lock["thresholds"][m])
             se.append_rows(csv_path, rows)
@@ -989,7 +1101,8 @@ def run_stage_asoca_modern(
             print(f"[q1/asoca] {m}: all {len(intact_cases)} cases already done", flush=True)
             continue
         model_obj, meta = load_modern_model_for_eval(q1_cfg, m, repo_root, device)
-        print(f"[q1/asoca] {m}: running {len(todo)}/{len(intact_cases)} cases (lock={sha[:12]}, ckpt={meta['checkpoint_sha256'][:12]})", flush=True)
+        sw_bs = _model_sw_batch_size(q1_cfg, strategy_cfg, m)
+        print(f"[q1/asoca] {m}: running {len(todo)}/{len(intact_cases)} cases (sw_bs={sw_bs}, lock={sha[:12]}, ckpt={meta['checkpoint_sha256'][:12]})", flush=True)
         t0 = time.time()
         for idx, rec in enumerate(todo, 1):
             cid = str(rec["case_id"])
@@ -998,7 +1111,7 @@ def run_stage_asoca_modern(
             p1, p8 = infer_monai_v11_1pass_and_tta8(
                 model_obj, rec["image_nifti_path"], transform, roi_xyz,
                 float(eval_cfg["sw_overlap"]), str(eval_cfg["sw_mode"]),
-                float(eval_cfg.get("sw_sigma_scale", 0.125)), int(eval_cfg["sw_batch_size"]), device,
+                float(eval_cfg.get("sw_sigma_scale", 0.125)), sw_bs, device,
             )
             rows = evaluate_asoca_four_recipes_case(
                 model=m, case_id=cid, subgroup=sg,
@@ -1042,6 +1155,7 @@ def run_stage_timing_modern(
     per_case_rows = []
     for m in models:
         model_obj, meta = load_modern_model_for_eval(q1_cfg, m, repo_root, device)
+        sw_bs = _model_sw_batch_size(q1_cfg, strategy_cfg, m)
         params_m = float(meta["n_params"]) / 1e6
         for mode in MODES_V11:
             for i, cid in enumerate(ids):
@@ -1055,7 +1169,7 @@ def run_stage_timing_modern(
                     x = batch["image"].unsqueeze(0)
                     with torch.no_grad(), torch.amp.autocast("cuda", dtype=amp_dtype, enabled=amp_ok):
                         out = sliding_window_inference(
-                            x, roi_xyz, int(eval_cfg["sw_batch_size"]), model_obj,
+                            x, roi_xyz, sw_bs, model_obj,
                             overlap=float(eval_cfg["sw_overlap"]), mode=str(eval_cfg["sw_mode"]),
                             sigma_scale=float(eval_cfg.get("sw_sigma_scale", 0.125)),
                             sw_device=device, device=torch.device("cpu"),
@@ -1068,7 +1182,7 @@ def run_stage_timing_modern(
                     _, _ = infer_monai_v11_1pass_and_tta8(
                         model_obj, img_p, transform, roi_xyz,
                         float(eval_cfg["sw_overlap"]), str(eval_cfg["sw_mode"]),
-                        float(eval_cfg.get("sw_sigma_scale", 0.125)), int(eval_cfg["sw_batch_size"]), device,
+                        float(eval_cfg.get("sw_sigma_scale", 0.125)), sw_bs, device,
                     )
                 if amp_ok:
                     torch.cuda.synchronize()
@@ -1331,6 +1445,7 @@ def run_stage_overlays(
             model_obj, _ = load_modern_model_for_eval(q1_cfg, m, repo_root, device)
         else:
             model_obj, _ = load_model_for_eval(strategy_cfg, m, repo_root, device)
+        sw_bs = _model_sw_batch_size(q1_cfg, strategy_cfg, m)
         tau = float(taus[m]["sw050_gauss_tta8"])
 
         for _, cid in ic_selected:
@@ -1342,7 +1457,7 @@ def run_stage_overlays(
                 _, p8 = infer_monai_v11_1pass_and_tta8(
                     model_obj, img_p, transform, roi_xyz,
                     float(eval_cfg["sw_overlap"]), str(eval_cfg["sw_mode"]),
-                    float(eval_cfg.get("sw_sigma_scale", 0.125)), int(eval_cfg["sw_batch_size"]), device,
+                    float(eval_cfg.get("sw_sigma_scale", 0.125)), sw_bs, device,
                 )
             mask, _ = prune_components((p8 >= tau).astype(np.uint8), spacing_zyx=sp_zyx, keep_top_k=2, connectivity=26)
             ic_preds[cid][m] = (mask.astype(bool), float(piv_ic.loc[cid, m]))
@@ -1356,7 +1471,7 @@ def run_stage_overlays(
                 _, p8 = infer_monai_v11_1pass_and_tta8(
                     model_obj, img_p, transform, roi_xyz,
                     float(eval_cfg["sw_overlap"]), str(eval_cfg["sw_mode"]),
-                    float(eval_cfg.get("sw_sigma_scale", 0.125)), int(eval_cfg["sw_batch_size"]), device,
+                    float(eval_cfg.get("sw_sigma_scale", 0.125)), sw_bs, device,
                 )
             mask, _ = prune_components((p8 >= tau).astype(np.uint8), spacing_zyx=sp_zyx, keep_top_k=2, connectivity=26)
             as_preds[cid][m] = (mask.astype(bool), float(piv_as.loc[cid, m]))

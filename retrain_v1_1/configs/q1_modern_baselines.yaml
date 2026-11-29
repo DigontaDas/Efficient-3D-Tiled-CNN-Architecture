@@ -21,6 +21,8 @@ models:
     arch: "swinunetr"
     feature_size: 48
     use_checkpoint: true
+    exact_batchdice_microbatch: true
+    sw_batch_size: 2
     enable_ds: false
     ds_weights: []
     train: true
@@ -28,6 +30,8 @@ models:
     arch: "mednext_s"
     kernel_size: 3
     use_checkpoint: true
+    exact_batchdice_microbatch: false
+    sw_batch_size: 4
     enable_ds: true
     # Native Roy et al. MICCAI 2023 MedNeXt-S 4-scale halved DS weights (1/2, 1/4, 1/8, 1/16)
     ds_weights: [0.50, 0.25, 0.125, 0.0625]
