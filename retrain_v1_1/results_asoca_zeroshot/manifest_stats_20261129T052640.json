@@ -1,0 +1,40 @@
+{
+  "args": {
+    "allow_dirty": "False",
+    "config": "C:\\Thesis_RASNET\\retrain_v1_1\\configs\\asoca_zeroshot.yaml",
+    "device": "cuda",
+    "models": "None",
+    "stage": "stats"
+  },
+  "env": {
+    "SimpleITK": "2.5.7",
+    "cc3d": "4.1.1",
+    "cuda": "12.6",
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "monai": "1.6.1",
+    "nnunetv2": "2.8.1",
+    "numpy": "2.5.4",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.3",
+    "torch": "2.14.1+cu126"
+  },
+  "figures": [
+    "C:\\Thesis_RASNET\\retrain_v1_1\\results_asoca_zeroshot\\fig_asoca_r4_dice_overall_boxplots.png",
+    "C:\\Thesis_RASNET\\retrain_v1_1\\results_asoca_zeroshot\\fig_asoca_r4_normal_vs_diseased.png",
+    "C:\\Thesis_RASNET\\retrain_v1_1\\results_asoca_zeroshot\\fig_asoca_r4_paired_diff_rasnet_vs_nnunet.png"
+  ],
+  "git": {
+    "code_paths": [
+      "retrain_v1_1/src",
+      "retrain_v1_1/configs",
+      "benchmark"
+    ],
+    "commit": "2d1a37f30475c101a4b0a69bfe8c6cb107479858",
+    "dirty_any": true,
+    "dirty_code": false
+  },
+  "protocol_version": "asoca-zeroshot-v1.1",
+  "report": "C:\\Thesis_RASNET\\retrain_v1_1\\results_asoca_zeroshot\\ASOCA_ZEROSHOT_RESULTS.md",
+  "stage": "stats",
+  "timestamp_utc": "2026-11-29T05:26:39Z"
+}

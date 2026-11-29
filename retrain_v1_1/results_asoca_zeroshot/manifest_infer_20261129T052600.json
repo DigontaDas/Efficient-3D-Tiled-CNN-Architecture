@@ -1,0 +1,35 @@
+{
+  "args": {
+    "allow_dirty": "False",
+    "config": "C:\\Thesis_RASNET\\retrain_v1_1\\configs\\asoca_zeroshot.yaml",
+    "device": "cuda",
+    "models": "['rasnet_v1_1', 'segresnet_v1_1', 'nnunet_v2', 'vnet_v1_1', 'ablation_no_attn_v1_1', 'ablation_no_ds_v1_1']",
+    "stage": "infer"
+  },
+  "asoca_per_case_csv": "C:\\Thesis_RASNET\\retrain_v1_1\\results_asoca_zeroshot\\asoca_per_case.csv",
+  "env": {
+    "SimpleITK": "2.5.7",
+    "cc3d": "4.1.1",
+    "cuda": "12.6",
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "monai": "1.6.1",
+    "nnunetv2": "2.8.1",
+    "numpy": "2.5.4",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.3",
+    "torch": "2.14.1+cu126"
+  },
+  "git": {
+    "code_paths": [
+      "retrain_v1_1/src",
+      "retrain_v1_1/configs",
+      "benchmark"
+    ],
+    "commit": "2d1a37f30475c101a4b0a69bfe8c6cb107479858",
+    "dirty_any": true,
+    "dirty_code": false
+  },
+  "protocol_version": "asoca-zeroshot-v1.1",
+  "stage": "infer",
+  "timestamp_utc": "2026-11-29T05:26:00Z"
+}
