@@ -1,0 +1,36 @@
+{
+  "args": {
+    "allow_dirty": "False",
+    "config": "C:\\Thesis_RASNET\\retrain_v1_1\\configs\\asoca_zeroshot.yaml",
+    "device": "cuda",
+    "models": "None",
+    "stage": "prep"
+  },
+  "env": {
+    "SimpleITK": "2.5.7",
+    "cc3d": "4.1.1",
+    "cuda": "12.6",
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "monai": "1.6.1",
+    "nnunetv2": "2.8.1",
+    "numpy": "2.5.4",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.3",
+    "torch": "2.14.1+cu126"
+  },
+  "git": {
+    "code_paths": [
+      "retrain_v1_1/src",
+      "retrain_v1_1/configs",
+      "benchmark"
+    ],
+    "commit": "194d3357362c93aeee7d795129490ffa235cc01e",
+    "dirty_any": true,
+    "dirty_code": false
+  },
+  "n_excluded": 1,
+  "n_intact": 39,
+  "protocol_version": "asoca-zeroshot-v1.1",
+  "stage": "prep",
+  "timestamp_utc": "2026-11-28T22:48:31Z"
+}

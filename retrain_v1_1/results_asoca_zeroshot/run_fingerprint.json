@@ -1,0 +1,10 @@
+{
+  "code_digest": "8d6965aff8e2ce15ebfa7300a7383b1d1c698dcb2e04f7d42299a7188c09863f",
+  "device": "cuda",
+  "locked_recipes_sha256": "f94866305a202a13243814de6555632a05afed30058acd47ed7836b33acd0bbb",
+  "manifest_n_intact": 39,
+  "monai": "1.6.1",
+  "protocol_version": "asoca-zeroshot-v1.1",
+  "sw_batch_size": 4,
+  "torch": "2.14.1+cu126"
+}

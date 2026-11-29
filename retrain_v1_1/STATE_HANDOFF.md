@@ -1,8 +1,8 @@
 # Strategy A (`retrain_v1_1/`) Execution State & Resume Handoff
 
-- **Saved At:** `2026-11-24T17:41+06:00` (`2026-11-24T11:41Z`)
-- **Status:** **Cleanly Paused (Mid-Stage 5 Retrospective Test-150 Evaluation — `158 / 900` model-cases saved)** — background job (`task-565`) and 1-hour watchdog timer (`task-595`) stopped cleanly; zero `python` processes running; zero `.tmp` files; GPU idle (`41 °C`, `718 / 16,376 MiB` VRAM).
-- **Environment:** `C:\Thesis_RASNET_env\bench\Scripts\python.exe` | `NVIDIA GeForce RTX 4080 SUPER` (`16,376 MiB`) | Disk `C:\` Free: **`256.18 GB`** | `HEAD`: `136c66d` (`4` local commits ahead of `origin/main`, `git.dirty_code = false`, zero pushes).
+- **Saved At:** `2026-11-25T00:43+06:00` (`2026-11-24T18:43Z`)
+- **Status:** **Cleanly Paused (Mid-Stage 5 Retrospective Test-150 Evaluation — `426 / 900` model-cases saved)** — background job (`task-645`) and watchdog timer (`task-661`) stopped cleanly; zero `python` processes running; zero `.tmp` files; GPU idle (`46 °C`, `714 / 16,376 MiB` VRAM).
+- **Environment:** `C:\Thesis_RASNET_env\bench\Scripts\python.exe` | `NVIDIA GeForce RTX 4080 SUPER` (`16,376 MiB`) | Disk `C:\` Free: **`258.40 GB`** | `HEAD`: `0f1c380` (`git.dirty_code = false`, zero pushes).
 - **Pre-Registration:** `BENCHMARK_PREREGISTRATION.md` Section 7 (approved & committed at `9d108e2`; Val-94 lock committed at `136c66d`).
 
 ---
@@ -41,14 +41,14 @@
 
 ## 2. Paused Stage — Retrospective Test-150 (`--stage test`)
 
-- **File:** `retrain_v1_1/results/test_per_case.csv` (`147,978` bytes, tail verified intact via `repair_csv_tail`, `632 / 3,600` unique rows, `158 / 900` complete `4`-recipe model-cases, `0` partial cases, `0` empty predictions, `0` NaN Dice).
-- **Per-model progress:**
-  - `rasnet_v1_1`: **`150 / 150` DONE** (`600` rows — automatically skipped on resume)
-  - `segresnet_v1_1`: **`8 / 150` DONE** (`32` rows, up to `case_id=858` — automatically resumes at **`case_id=859`**)
-  - `vnet_v1_1`: `0 / 150` PENDING
-  - `ablation_no_attn_v1_1`: `0 / 150` PENDING
-  - `ablation_no_ds_v1_1`: `0 / 150` PENDING
-  - `nnunet_v2`: `0 / 150` PENDING
+- **File:** `retrain_v1_1/results/test_per_case.csv` (`400,781` bytes, tail verified intact via `repair_csv_tail`, `1,704 / 3,600` unique rows, `426 / 900` complete `4`-recipe model-cases, `0` partial cases, `0` empty predictions, `0` NaN Dice).
+- **Per-model progress (exact user priority order):**
+  1. `rasnet_v1_1`: **`150 / 150` DONE** (`600` rows — skipped automatically on resume)
+  2. `segresnet_v1_1`: **`150 / 150` DONE** (`600` rows — skipped automatically on resume)
+  3. `nnunet_v2`: **`126 / 150` DONE** (`504` rows, through `case_id=976` — resumes automatically at **`case_id=977`**, only `24` cases left)
+  4. `vnet_v1_1`: `0 / 150` PENDING
+  5. `ablation_no_attn_v1_1`: `0 / 150` PENDING
+  6. `ablation_no_ds_v1_1`: `0 / 150` PENDING
 
 ---
 
@@ -58,16 +58,19 @@
 $PY = "C:\Thesis_RASNET_env\bench\Scripts\python.exe"
 Set-Location C:\Thesis_RASNET
 
-# 1. Resume one-shot retrospective Test-150 evaluation (skips completed 158/900 model-cases automatically)
-& $PY -u -m retrain_v1_1.src.run_strategy_a --stage test
+# 1. Resume retrospective Test-150 in exact priority order (skips 426/900 completed model-cases automatically)
+& $PY -u -m retrain_v1_1.src.run_strategy_a --stage test --models rasnet_v1_1 segresnet_v1_1 nnunet_v2 vnet_v1_1 ablation_no_attn_v1_1 ablation_no_ds_v1_1
 
-# 2. Run Val-only timing/VRAM efficiency benchmark (n=10 Val cases + 1 warm-up per model)
-& $PY -u -m retrain_v1_1.src.run_strategy_a --stage timing
+# 2. Val-only full-volume timing & VRAM (n=10 Val cases + 1 warm-up per model)
+& $PY -u -m retrain_v1_1.src.run_strategy_a --stage timing --models rasnet_v1_1 segresnet_v1_1 nnunet_v2 vnet_v1_1 ablation_no_attn_v1_1 ablation_no_ds_v1_1
 
-# 3. Generate final summary CSVs, 10k-bootstrap paired Wilcoxon + Holm-Bonferroni stats (FA-FE),
-#    non-inferiority (-0.005), STRATEGY_A_RESULTS.md, and publication figures
+# 3. Generate final ImageCAS Strategy A stats CSVs, report, and publication figures
 & $PY -u -m retrain_v1_1.src.run_strategy_a --stage stats
 ```
 
-- **Reminder after `--stage timing`:** also run a quick read-only single-patch GFLOPs/VRAM table (`(1, 1, 160, 160, 96)` MONAI / `(1, 1, 96, 160, 160)` nnU-Net) into `retrain_v1_1/results/patch_efficiency_rtx4080super.csv` to satisfy Part II §3.5.
-- **Git Guardrail:** Do **not** `git push` without explicit user authorization; label all Test-150 results **retrospective**.
+## 4. Next Planned Step After ImageCAS `--stage stats`
+- **Step 2 — Pre-registered Zero-Shot External Cross-Dataset Validation on ASOCA (`C:\Asoca Dataset`):**
+  1. Add **Section 8** amendment to `BENCHMARK_PREREGISTRATION.md` (config-only path in `retrain_v1_1/configs/asoca_zeroshot.yaml`, `N = 39` verified intact pairs with `Normal_13` CTCA missing logged in `asoca_manifest.json`, symmetric `LPS -> LAS` conversion to gitignored `retrain_v1_1/cache/asoca_las_nifti/`, strictly zero tuning reusing `locked_recipes.json` + `.sha256`, crash-safe per-case resume across all 6 models in priority order, outputs strictly in `retrain_v1_1/results_asoca_zeroshot/`).
+  2. Tests first (`retrain_v1_1/tests/test_asoca_zeroshot.py`), verify failing, implement, verify all test suites pass.
+  3. Local commit (`git.dirty_code = false`, **NO `git push`**).
+  4. Run ASOCA prep, 6-model inference, and overall + Normal/Diseased subgroup stats & figures, then stop and deliver the final decision report.

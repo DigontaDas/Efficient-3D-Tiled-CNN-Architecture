@@ -1,0 +1,921 @@
+{
+  "asoca_root": "C:\\Asoca Dataset",
+  "cache_nifti_dir": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti",
+  "excluded_cases": [
+    {
+      "case_id": "Normal_13",
+      "ct_path": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_13.nrrd",
+      "gt_path": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_13.nrrd",
+      "reason": "missing_file (ct_exists=False, gt_exists=True)",
+      "subgroup": "Normal"
+    }
+  ],
+  "generated_utc": "2026-11-28T22:48:31Z",
+  "intact_cases": [
+    {
+      "case_id": "Diseased_1",
+      "fg_voxels": 20382,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_1_0000.nii.gz",
+      "image_nifti_sha256": "92db854cce4c3f29eaef6b05048fb03b608c3bda9c3b594f38e1faf337949692",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_1.nii.gz",
+      "label_nifti_sha256": "50f16bfcb0f3a060d06c7b1e8713f55cae79bd5c7f97ade5f9758a6b6b59c7f6",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_1.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_1.nrrd",
+      "spacing_xyz": [
+        0.386719,
+        0.386719,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_2",
+      "fg_voxels": 14577,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_2_0000.nii.gz",
+      "image_nifti_sha256": "d18ea17a495a3c761c3045742e1ed4683e4f6cc0d17959584d6a6d5bc8d28025",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_2.nii.gz",
+      "label_nifti_sha256": "c1ac5f55824aef5b08510f41a7c3c72b9b1c13c05ddde1bc6bb9ae1edbf80043",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_2.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_2.nrrd",
+      "spacing_xyz": [
+        0.4375,
+        0.4375,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_3",
+      "fg_voxels": 26117,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_3_0000.nii.gz",
+      "image_nifti_sha256": "f9f501db6ae3fa0d20087674eb9d0f999cb1954f59f901d992aca9c6fbe96064",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_3.nii.gz",
+      "label_nifti_sha256": "63e830d71b62022db677681ae0da95bf4bfa3143811aba7b8b9973e252bf09c8",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_3.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_3.nrrd",
+      "spacing_xyz": [
+        0.441406,
+        0.441406,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_4",
+      "fg_voxels": 22705,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_4_0000.nii.gz",
+      "image_nifti_sha256": "46c214918ac83760b73d91d750e7ef15edde9b7376017a4c91b965b9d51f53fc",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_4.nii.gz",
+      "label_nifti_sha256": "7c84b76f79ab814d06970487de92746cd8e85074adc696c24ef7b1dade9e2b9b",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_4.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_4.nrrd",
+      "spacing_xyz": [
+        0.488281,
+        0.488281,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_5",
+      "fg_voxels": 33439,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_5_0000.nii.gz",
+      "image_nifti_sha256": "7dbf5788def222eff73601d405f2f9e2e434bbe9c15660a262c5cfb3054c51c6",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_5.nii.gz",
+      "label_nifti_sha256": "ff86d114c94f0bfca0c31fca6fd502d051513da52c29afae55cd26b36b4df37e",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_5.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_5.nrrd",
+      "spacing_xyz": [
+        0.445312,
+        0.445312,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_6",
+      "fg_voxels": 25764,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_6_0000.nii.gz",
+      "image_nifti_sha256": "fd9eaafe2550033e93f0ccbda8f5fd50e35f983a7cf7547eaf0dd17b119455ca",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_6.nii.gz",
+      "label_nifti_sha256": "fb35c7cc6770756f8b6812dc2f22f4749d4c83854598bfdcaf2ef7aee09d66ce",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_6.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_6.nrrd",
+      "spacing_xyz": [
+        0.441406,
+        0.441406,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_7",
+      "fg_voxels": 29335,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_7_0000.nii.gz",
+      "image_nifti_sha256": "091a1864e9c0070aafd2da626af3320564fe05fc8f63d4a44cb1b2e150d64f07",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_7.nii.gz",
+      "label_nifti_sha256": "d2746f71c6ba5bd9475cfdb549a03aff96c1ea2649a8396183414190c22e0121",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_7.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_7.nrrd",
+      "spacing_xyz": [
+        0.394531,
+        0.394531,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_8",
+      "fg_voxels": 27249,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_8_0000.nii.gz",
+      "image_nifti_sha256": "45fdd3ad3de98eca9e10fefa048816453ab38428d67dc88a14f5fd8a33d6ad45",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_8.nii.gz",
+      "label_nifti_sha256": "61501a7989b795b509df4c03c538e7f10fa79b4c2c19c75c4292f38a18e421a2",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_8.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_8.nrrd",
+      "spacing_xyz": [
+        0.398438,
+        0.398438,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_9",
+      "fg_voxels": 26440,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_9_0000.nii.gz",
+      "image_nifti_sha256": "d72ada6f52464bfde519dfc2873a92f9c1953738498615c5c2b3c8ec1bff9390",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_9.nii.gz",
+      "label_nifti_sha256": "4d1dc8d0c78bf2a28ce8283f0d50226b6d1743396e432f53cd83715fe2aa5500",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_9.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_9.nrrd",
+      "spacing_xyz": [
+        0.464844,
+        0.464844,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_10",
+      "fg_voxels": 21371,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_10_0000.nii.gz",
+      "image_nifti_sha256": "0a9e827eaf920c5060c5eea3315503ed5b5b11b888f18212b6d059d1577d9aac",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_10.nii.gz",
+      "label_nifti_sha256": "8e18af8ea748e075ce73fa6115ce580122f4429df00555e21cc5ff2deecc7ab1",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_10.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_10.nrrd",
+      "spacing_xyz": [
+        0.386719,
+        0.386719,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_11",
+      "fg_voxels": 21202,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_11_0000.nii.gz",
+      "image_nifti_sha256": "efde015a73359b530a8df3b406125b5d24faabd5a816dd2bf4e9728a552471ed",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_11.nii.gz",
+      "label_nifti_sha256": "8f239755bce3c7bfc2c17187747f78571d9622f497de53d1cb757543bafc0192",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_11.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_11.nrrd",
+      "spacing_xyz": [
+        0.494141,
+        0.494141,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_12",
+      "fg_voxels": 34113,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_12_0000.nii.gz",
+      "image_nifti_sha256": "71159637c836935c89c13b93145414e8d788b2ca7648927ba913b108a72ca09e",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_12.nii.gz",
+      "label_nifti_sha256": "4ae74a45eb8789fecb83f615f53e785d5ae1ad2e2ad7106d00c91239498ce679",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_12.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_12.nrrd",
+      "spacing_xyz": [
+        0.351562,
+        0.351562,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_13",
+      "fg_voxels": 29763,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_13_0000.nii.gz",
+      "image_nifti_sha256": "96748a431aa41f6c4782409684654e91d575328c94b7d1e35a2b6a1836430cdb",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_13.nii.gz",
+      "label_nifti_sha256": "45090e90defd0cc9333807ad2da7206404b91e134d126b9743cc743c27888fbd",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_13.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_13.nrrd",
+      "spacing_xyz": [
+        0.394531,
+        0.394531,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_14",
+      "fg_voxels": 31126,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_14_0000.nii.gz",
+      "image_nifti_sha256": "f379c24dc3f0bb4f75fbcaef3b4cbfcd817296807d44edc75f5143a76529ee7b",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_14.nii.gz",
+      "label_nifti_sha256": "f80f3bb6952e7b3f8fad65988938b29ef680a70aac7f6f106fe848c279222473",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_14.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_14.nrrd",
+      "spacing_xyz": [
+        0.428438,
+        0.428438,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_15",
+      "fg_voxels": 20797,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_15_0000.nii.gz",
+      "image_nifti_sha256": "97e5df716c0f01ecfc23cac643a819b8e27426073ef593bcea0d6db5a66f085c",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_15.nii.gz",
+      "label_nifti_sha256": "41850f48b608f75b6645a8480f6e50e73e46dcd89d69d46873425d1eaab308a8",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_15.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_15.nrrd",
+      "spacing_xyz": [
+        0.458984,
+        0.458984,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_16",
+      "fg_voxels": 30777,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_16_0000.nii.gz",
+      "image_nifti_sha256": "08f84376c96bea8dfd5e75a29bf755981f4b2e35ff61e3ca3b671ba0b64aa16c",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_16.nii.gz",
+      "label_nifti_sha256": "83b8061dbe6a1b4d453f081aaf998402823ad54223284434477796f27f06564b",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_16.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_16.nrrd",
+      "spacing_xyz": [
+        0.46875,
+        0.46875,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_17",
+      "fg_voxels": 29538,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_17_0000.nii.gz",
+      "image_nifti_sha256": "444a025c82bb220e89031d8520b4b73aa3c0b75afa479125ec4cfb861c2da8a2",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_17.nii.gz",
+      "label_nifti_sha256": "72a95ee5fb3952602bba7640bb71c0baba55680ad85bc0eb61c7107d6778073d",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_17.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_17.nrrd",
+      "spacing_xyz": [
+        0.394531,
+        0.394531,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_18",
+      "fg_voxels": 36414,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_18_0000.nii.gz",
+      "image_nifti_sha256": "51bbb7b2977a557f82f46d14258ec8c5a9523af674db7ffc31bffd6abfb09f0d",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_18.nii.gz",
+      "label_nifti_sha256": "eb9f3b853ba92b1820a956464d00b49d9289ee86962891d25c45960a10e2758b",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_18.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_18.nrrd",
+      "spacing_xyz": [
+        0.457031,
+        0.457031,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_19",
+      "fg_voxels": 28168,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_19_0000.nii.gz",
+      "image_nifti_sha256": "e53c83a3ff5db849d9b1d1a802a66a363f210649fae83f329b71b3bb0e895f45",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_19.nii.gz",
+      "label_nifti_sha256": "1a4c31b430ac8448405b7760ae88de8b2a2244b6be383ef94329ce4f107093b0",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        168
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_19.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_19.nrrd",
+      "spacing_xyz": [
+        0.431641,
+        0.431641,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Diseased_20",
+      "fg_voxels": 30631,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_20_0000.nii.gz",
+      "image_nifti_sha256": "b6534f214c01f837f475ea32b084fa90c55c10ac3f95e1971421dc58eee540f4",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Diseased\\Diseased_20.nii.gz",
+      "label_nifti_sha256": "0f1a88375b40811dd33bfea224b9092c2ae3208cbb7cae92e10a6c5e8d3b8e8f",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Diseased\\CTCA\\Diseased_20.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Diseased\\Annotations\\Diseased_20.nrrd",
+      "spacing_xyz": [
+        0.470703,
+        0.470703,
+        0.625
+      ],
+      "subgroup": "Diseased",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_1",
+      "fg_voxels": 36104,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_1_0000.nii.gz",
+      "image_nifti_sha256": "272925f6d798f91bb8f2cd6c91f6e121db68cc1939398c81db8c06961a4c4446",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_1.nii.gz",
+      "label_nifti_sha256": "c9c574a550ce64bbe73f803fd9dadb442dc7a75c498e685684af787f49dc6d60",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        204
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_1.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_1.nrrd",
+      "spacing_xyz": [
+        0.416016,
+        0.416016,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_2",
+      "fg_voxels": 21150,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_2_0000.nii.gz",
+      "image_nifti_sha256": "8f25a18ba14fc536c3b3ce5b13872d77f671e86afeed60e74fd43218358cd9d9",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_2.nii.gz",
+      "label_nifti_sha256": "e3d77e882da02b02b3f0a4c638227980b794a5c37806392e917260f5dd45fa38",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        183
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_2.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_2.nrrd",
+      "spacing_xyz": [
+        0.404297,
+        0.404297,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_3",
+      "fg_voxels": 39275,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_3_0000.nii.gz",
+      "image_nifti_sha256": "9a2d16af13e458dc6f3e3e1069fa80d110cbcd28a54e71b5e8442557d0e071cb",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_3.nii.gz",
+      "label_nifti_sha256": "911dd2eac2040276eaad4123905b5772d5385b36bafcb153ea2a60c247c02df1",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        212
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_3.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_3.nrrd",
+      "spacing_xyz": [
+        0.382812,
+        0.382812,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_4",
+      "fg_voxels": 25427,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_4_0000.nii.gz",
+      "image_nifti_sha256": "1edf896bc7673ab2260042890cdd2883a5c9d39dce2dc969b4c7e901c17a3f1f",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_4.nii.gz",
+      "label_nifti_sha256": "7adb71db905498d9148658193d74853c97edebabee13eeeb289ea896874396c9",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        211
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_4.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_4.nrrd",
+      "spacing_xyz": [
+        0.380859,
+        0.380859,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_5",
+      "fg_voxels": 32323,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_5_0000.nii.gz",
+      "image_nifti_sha256": "99f62a0f518b853cd7a255299a23d5c7f7e1adfa3e87a9400e64aebbd687f601",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_5.nii.gz",
+      "label_nifti_sha256": "af2a4e6db620b91d6e2e810cb49255aa05876e88f85edddd2a681fcbee99ebfd",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        201
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_5.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_5.nrrd",
+      "spacing_xyz": [
+        0.351562,
+        0.351562,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_6",
+      "fg_voxels": 35813,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_6_0000.nii.gz",
+      "image_nifti_sha256": "7041cea58e4568d23bf12010f2c5fae5a90a91a7b0d2dd38ba48a7b40a787f1d",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_6.nii.gz",
+      "label_nifti_sha256": "e70f53a3e722c2ae251598d21d8c9663836de579e835c8bb39c1fa718c29ab70",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        217
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_6.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_6.nrrd",
+      "spacing_xyz": [
+        0.394531,
+        0.394531,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_7",
+      "fg_voxels": 33282,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_7_0000.nii.gz",
+      "image_nifti_sha256": "54fb63b1a41f51215aa3e8a5cedec5550812088bcc4a9c8f7bc97bfe5c3433e6",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_7.nii.gz",
+      "label_nifti_sha256": "caf41d97935f6282a9ae67ccc259c27fa13d9e02b23310297cb97bd91d077f84",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        202
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_7.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_7.nrrd",
+      "spacing_xyz": [
+        0.400391,
+        0.400391,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_8",
+      "fg_voxels": 36933,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_8_0000.nii.gz",
+      "image_nifti_sha256": "074f45eb1663fb5726c326573074ae8ef249c1cd787e10862c68499f734ef0ce",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_8.nii.gz",
+      "label_nifti_sha256": "752b2c6d34c74bdcb04a18d964b0e9c5a1f58670f444a7845630cc95121d1e63",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_8.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_8.nrrd",
+      "spacing_xyz": [
+        0.404297,
+        0.404297,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_9",
+      "fg_voxels": 29935,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_9_0000.nii.gz",
+      "image_nifti_sha256": "425aae3c02b58dd9d14bf76b26c082e5667edfe698f8185329db1a58e8f4df98",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_9.nii.gz",
+      "label_nifti_sha256": "2230da47d8f683390a3fd12294826054c4ebfaf691a871a159a290d3464fcb77",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_9.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_9.nrrd",
+      "spacing_xyz": [
+        0.378906,
+        0.378906,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_10",
+      "fg_voxels": 40491,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_10_0000.nii.gz",
+      "image_nifti_sha256": "f48b473988935a213f54638c8e9c44ec1e5de883dab360bf10fb32cd6906cdf6",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_10.nii.gz",
+      "label_nifti_sha256": "b4d25babc02f20b246c7044bce980894f68f524db76368fdd073673c69445600",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        209
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_10.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_10.nrrd",
+      "spacing_xyz": [
+        0.435547,
+        0.435547,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_11",
+      "fg_voxels": 55386,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_11_0000.nii.gz",
+      "image_nifti_sha256": "cda7473251dd1ee81f6177c7f9e6061f4c1bca000ef9850105b1f493f83cc92d",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_11.nii.gz",
+      "label_nifti_sha256": "25ec4bf4fdb367f88131b83e35fd480c47b3428569c4fd0128c0591f4c811b2b",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        212
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_11.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_11.nrrd",
+      "spacing_xyz": [
+        0.306641,
+        0.306641,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_12",
+      "fg_voxels": 27713,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_12_0000.nii.gz",
+      "image_nifti_sha256": "7c1305144e92645643b3d806cb94ee0807d2e53d17e2ac05c479d4a795ca0049",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_12.nii.gz",
+      "label_nifti_sha256": "e5ea81a9d7f26223fe1705fdc6cce9f7d4767ce3b68efc8cdebcf66c8a902fff",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        206
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_12.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_12.nrrd",
+      "spacing_xyz": [
+        0.369141,
+        0.369141,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_14",
+      "fg_voxels": 47864,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_14_0000.nii.gz",
+      "image_nifti_sha256": "70438d54b9f31f5554ed71984cf38e71f8e31361474b66759a431dab47b5298f",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_14.nii.gz",
+      "label_nifti_sha256": "f3dc1f27bd016562ef237ef211864fa2148f7330f1e1c03d014f4b459c780b8f",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        216
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_14.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_14.nrrd",
+      "spacing_xyz": [
+        0.365234,
+        0.365234,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_15",
+      "fg_voxels": 29538,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_15_0000.nii.gz",
+      "image_nifti_sha256": "3b234a45290ed6ed38f25e9f821c08053a0bfeb0f2b47b9f97a7b99a8f0dd542",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_15.nii.gz",
+      "label_nifti_sha256": "7300810e401fe5196c9bd99b632fb8806e29e49ab85689d51facd3b541c4d1e3",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        207
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_15.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_15.nrrd",
+      "spacing_xyz": [
+        0.384766,
+        0.384766,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_16",
+      "fg_voxels": 38718,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_16_0000.nii.gz",
+      "image_nifti_sha256": "db4498de439ede921de12526ba3b90caa5763668c2d81848e35b769825377cba",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_16.nii.gz",
+      "label_nifti_sha256": "a1e034cb981ed4c626f9852b809ee3640d049a716d9b2da53515267e21d32243",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        207
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_16.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_16.nrrd",
+      "spacing_xyz": [
+        0.349609,
+        0.349609,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_17",
+      "fg_voxels": 26347,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_17_0000.nii.gz",
+      "image_nifti_sha256": "30ae05c2c511e4c16dcf25d6526f4dfa2b5f5e8007959a323d90907db514c2e9",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_17.nii.gz",
+      "label_nifti_sha256": "987a927760d542e7412268f1af5d83848ffe33627e4809f3ca62b06b12e9a235",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_17.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_17.nrrd",
+      "spacing_xyz": [
+        0.359375,
+        0.359375,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_18",
+      "fg_voxels": 40902,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_18_0000.nii.gz",
+      "image_nifti_sha256": "ee04476182dc602b6418482b39cedf5c6cc38bcd532a454f531be9f13f5b8c5a",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_18.nii.gz",
+      "label_nifti_sha256": "674fc562861a5f2ada2cd8c9b20f19dc9a8ae4e107a60a5849f3a1230115d736",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        168
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_18.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_18.nrrd",
+      "spacing_xyz": [
+        0.349609,
+        0.349609,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_19",
+      "fg_voxels": 23926,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_19_0000.nii.gz",
+      "image_nifti_sha256": "28e9b4f07dd9ae1c9360773fe80da3bf5d40c9b0449cb3c6d4231a1d32f10000",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_19.nii.gz",
+      "label_nifti_sha256": "5d105416ae6567758d9334bb34a75d1624e345a1628399ce28554de141f78eb4",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_19.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_19.nrrd",
+      "spacing_xyz": [
+        0.384766,
+        0.384766,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    },
+    {
+      "case_id": "Normal_20",
+      "fg_voxels": 24746,
+      "image_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_20_0000.nii.gz",
+      "image_nifti_sha256": "af1cc8b513be53f86f2ef4626aca717462e4e7c0e2b5e46ae5816db5a44d03a0",
+      "label_nifti_path": "C:\\Thesis_RASNET\\retrain_v1_1\\cache\\asoca_las_nifti\\Normal\\Normal_20.nii.gz",
+      "label_nifti_sha256": "e86a7571ade8c07581bf7f9a99a5acacccb51055776b595241425101f1e36af1",
+      "original_orientation": "LPS",
+      "size_xyz": [
+        512,
+        512,
+        224
+      ],
+      "source_ct_nrrd": "C:\\Asoca Dataset\\Normal\\CTCA\\Normal_20.nrrd",
+      "source_gt_nrrd": "C:\\Asoca Dataset\\Normal\\Annotations\\Normal_20.nrrd",
+      "spacing_xyz": [
+        0.419922,
+        0.419922,
+        0.625
+      ],
+      "subgroup": "Normal",
+      "target_orientation": "LAS"
+    }
+  ],
+  "n_excluded": 1,
+  "n_intact": 39,
+  "protocol_version": "asoca-zeroshot-v1.1",
+  "subgroup_counts": {
+    "Diseased": 20,
+    "Normal": 19
+  },
+  "target_orientation": "LAS"
+}
