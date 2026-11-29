@@ -2,12 +2,16 @@ study:
   name: q1_modern_baselines_v1_1
   version: "1.1.0"
   amendment_id: "BENCHMARK_PREREGISTRATION_Section9_Q1_Modern_Baselines"
-  study_dir: "retrain_v1_1"
+  output_dir: "modern_baselines_v1_1"
+  checkpoints_dir: "modern_baselines_v1_1/checkpoints"
+  logs_dir: "modern_baselines_v1_1/logs"
+  results_dir: "modern_baselines_v1_1/results"
+  cache_dir: "retrain_v1_1/cache"
   strategy_a_config: "retrain_v1_1/configs/strategy_a.yaml"
   asoca_config: "retrain_v1_1/configs/asoca_zeroshot.yaml"
-  results_dir: "retrain_v1_1/results_q1_modern_baselines"
   existing_imagecas_per_case_csv: "retrain_v1_1/results/test_per_case.csv"
   existing_imagecas_timing_csv: "retrain_v1_1/results/timing_summary.csv"
+  existing_imagecas_lock_json: "retrain_v1_1/results/locked_recipes.json"
   existing_asoca_per_case_csv: "retrain_v1_1/results_asoca_zeroshot/asoca_per_case.csv"
   existing_asoca_manifest_json: "retrain_v1_1/results_asoca_zeroshot/asoca_manifest.json"
   seed: 42

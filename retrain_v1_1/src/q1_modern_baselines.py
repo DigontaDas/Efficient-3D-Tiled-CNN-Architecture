@@ -2,11 +2,12 @@
 
 Strict isolation (Rule 9):
   - Never modifies frozen v1 checkpoints, protected `results/`, `Rasnet-v2/`,
-    `retrain_v1_1/results/locked_recipes.json`, or `retrain_v1_1/results_asoca_zeroshot/`.
+    `retrain_v1_1/checkpoints/`, `retrain_v1_1/logs/`, `retrain_v1_1/results/`
+    (including `locked_recipes.json`), or `retrain_v1_1/results_asoca_zeroshot/`.
   - Reuses frozen transform-hashed blosc2 cache (`retrain_v1_1/cache/tf_<hash>/`) and
-    verified ASOCA LAS NIfTI cache (`retrain_v1_1/cache/asoca_las_nifti/`) read-only.
-  - Writes all new results, lock files, GFLOPs tables, 8-model comparisons, and qualitative
-    overlays exclusively to `retrain_v1_1/results_q1_modern_baselines/`.
+    verified ASOCA LAS NIfTI cache (`retrain_v1_1/cache/asoca_las_nifti/`) strictly read-only.
+  - Writes all new checkpoints, logs, lock files, GFLOPs tables, 8-model comparisons, and
+    qualitative overlays exclusively to the isolated top-level `modern_baselines_v1_1/` folder.
   - Crash-safe per-epoch resume during training (`latest_state.pt` + `DONE.flag`) and
     crash-safe per-case resume during Val-94, Test-150, and ASOCA evaluation (`os.fsync()`).
 """
@@ -246,9 +247,9 @@ def load_modern_model_for_eval(
     device: torch.device,
 ) -> tuple[nn.Module, dict[str, Any]]:
     """Load trained Amendment §9 best checkpoint in eval mode."""
-    study_dir = repo_root / q1_cfg["study"]["study_dir"]
+    ckpts_root = repo_root / q1_cfg["study"]["checkpoints_dir"]
     spec = next(m for m in q1_cfg["models"] if m["name"] == model_name)
-    ckpt_path = study_dir / "checkpoints" / model_name / "best_model.pth"
+    ckpt_path = ckpts_root / model_name / "best_model.pth"
     if not ckpt_path.is_file():
         raise FileNotFoundError(f"Missing best checkpoint for {model_name}: {ckpt_path}")
     net = build_modern_baseline_model(
@@ -278,6 +279,7 @@ def train_modern_model(
     val_ids: list[int],
     device_str: str = "cuda",
     queue_status_path: Path | None = None,
+    stop_after_epoch: int | None = None,
 ) -> dict[str, Any]:
     """Train one Amendment §9 modern baseline identically to Strategy A §7 with atomic epoch resume."""
     ckpt_dir = Path(ckpt_dir)
@@ -559,6 +561,16 @@ def train_modern_model(
                 f"lr={cur_lr:.2e} | {ep_sec:.1f}s",
                 flush=True,
             )
+
+        if stop_after_epoch is not None and epoch >= int(stop_after_epoch) and epoch < n_epochs:
+            return {
+                "protocol_version": PROTOCOL_VERSION_Q1,
+                "model": model_spec["name"],
+                "paused_after_epoch": epoch,
+                "best_epoch": best_epoch,
+                "best_val_dice": best_val_dice,
+                "latest_state_path": str(latest_path),
+            }
 
     final_path = ckpt_dir / f"final_epoch{n_epochs}.pth"
     atomic_torch_save(model.state_dict(), final_path)
@@ -1216,7 +1228,7 @@ def run_stage_stats_and_figures(q1_cfg: dict[str, Any], repo_root: Path) -> Path
         )
 
     # Merge 8-model efficiency (GFLOPs + full-volume timing/VRAM if available)
-    t_base_p = repo_root / "retrain_v1_1" / "results" / "timing_summary.csv"
+    t_base_p = repo_root / q1_cfg["study"]["existing_imagecas_timing_csv"]
     t_mod_p = out_dir / "timing_summary_modern.csv"
     if gflops_p.is_file():
         eff_df = pd.read_csv(gflops_p)
@@ -1270,7 +1282,7 @@ def run_stage_overlays(
     overlay_models = list(q1_cfg["evaluation"]["overlay_models"])
 
     # Load both frozen locks read-only
-    lock_base = json.loads((repo_root / "retrain_v1_1/results/locked_recipes.json").read_text(encoding="utf-8"))
+    lock_base = json.loads((repo_root / q1_cfg["study"]["existing_imagecas_lock_json"]).read_text(encoding="utf-8"))
     lock_mod = json.loads((out_dir / "locked_recipes_modern.json").read_text(encoding="utf-8"))
     taus = {**lock_base["thresholds"], **lock_mod["thresholds"]}
 
@@ -1405,7 +1417,9 @@ def main() -> int:
 
     q1_cfg = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     strategy_cfg = yaml.safe_load((REPO_ROOT / q1_cfg["study"]["strategy_a_config"]).read_text(encoding="utf-8"))
-    study_dir = REPO_ROOT / q1_cfg["study"]["study_dir"]
+    ckpts_root = REPO_ROOT / q1_cfg["study"]["checkpoints_dir"]
+    logs_root = REPO_ROOT / q1_cfg["study"]["logs_dir"]
+    cache_root = REPO_ROOT / q1_cfg["study"]["cache_dir"]
     out_dir = REPO_ROOT / q1_cfg["study"]["results_dir"]
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1420,16 +1434,18 @@ def main() -> int:
     parts = validate_splits(splits_raw)
 
     if args.stage == "train":
-        q_status = study_dir / "logs" / "queue_status_modern.json"
-        for spec in q1_cfg["models"]:
-            if spec["name"] not in models:
-                continue
+        q_status = logs_root / "queue_status_modern.json"
+        spec_by_name = {s["name"]: s for s in q1_cfg["models"]}
+        for m in models:
+            if m not in spec_by_name:
+                raise SystemExit(f"Unknown modern baseline model: {m}")
+            spec = spec_by_name[m]
             train_modern_model(
                 strategy_cfg=strategy_cfg,
                 model_spec=spec,
-                cache_root=study_dir / "cache",
-                ckpt_dir=study_dir / "checkpoints" / spec["name"],
-                log_dir=study_dir / "logs" / spec["name"],
+                cache_root=cache_root,
+                ckpt_dir=ckpts_root / spec["name"],
+                log_dir=logs_root / spec["name"],
                 train_ids=sorted(parts["train"]),
                 val_ids=sorted(parts["val"]),
                 device_str=args.device,
@@ -1441,8 +1457,8 @@ def main() -> int:
         recs = []
         for spec in q1_cfg["models"]:
             name = spec["name"]
-            cdir = study_dir / "checkpoints" / name
-            ldir = study_dir / "logs" / name
+            cdir = ckpts_root / name
+            ldir = logs_root / name
             man = json.loads((ldir / "train_manifest.json").read_text(encoding="utf-8"))
             bp, fp = cdir / "best_model.pth", cdir / f"final_epoch{strategy_cfg['training']['epochs']}.pth"
             recs.append(

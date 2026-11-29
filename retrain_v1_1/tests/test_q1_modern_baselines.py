@@ -24,16 +24,25 @@ from retrain_v1_1.src.eval_pipeline import PRIMARY_RECIPE_V11, RECIPES_V11  # no
 
 
 def test_preregistration_section9_and_config_isolation():
-    """Amendment §9 exists, config is isolated, and zero hardcoded dataset paths appear in code."""
+    """Amendment §9 is approved, all outputs isolate to modern_baselines_v1_1/, and zero hardcoded paths appear in code."""
     prereg = (REPO_ROOT / "BENCHMARK_PREREGISTRATION.md").read_text(encoding="utf-8")
     assert "## 9. Amendment: Q1 Modern Baselines Supplement" in prereg
+    assert "APPROVED BY USER (2026-11-29)" in prereg
+    assert "modern_baselines_v1_1/" in prereg
     assert "swinunetr_v1_1" in prereg
     assert "mednext_s_v1_1" in prereg
     assert "FG_rasnet_vs_swinunetr" in prereg
     assert "FH_rasnet_vs_mednext_s" in prereg
 
+    gitignore = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8")
+    assert "modern_baselines_v1_1/checkpoints/" in gitignore
+
     cfg = yaml.safe_load((REPO_ROOT / "retrain_v1_1" / "configs" / "q1_modern_baselines.yaml").read_text(encoding="utf-8"))
-    assert cfg["study"]["results_dir"] == "retrain_v1_1/results_q1_modern_baselines"
+    assert cfg["study"]["output_dir"] == "modern_baselines_v1_1"
+    assert cfg["study"]["checkpoints_dir"] == "modern_baselines_v1_1/checkpoints"
+    assert cfg["study"]["logs_dir"] == "modern_baselines_v1_1/logs"
+    assert cfg["study"]["results_dir"] == "modern_baselines_v1_1/results"
+    assert cfg["study"]["cache_dir"] == "retrain_v1_1/cache"
     assert [m["name"] for m in cfg["models"]] == ["swinunetr_v1_1", "mednext_s_v1_1"]
     src_text = (REPO_ROOT / "retrain_v1_1" / "src" / "q1_modern_baselines.py").read_text(encoding="utf-8")
     assert "C:/Asoca" not in src_text and "C:\\Asoca" not in src_text
@@ -204,3 +213,112 @@ def test_single_patch_gflops_and_qualitative_overlay_helpers(tmp_path: Path):
         out_path=out_png,
     )
     assert out_png.is_file() and out_png.stat().st_size > 1000
+
+
+def test_crash_safe_epoch_resume_and_csv_tail_repair(tmp_path: Path):
+    """Pause/crash after epoch 1 resumes cleanly to epoch 2 -> DONE.flag, and truncated CSV tails self-heal."""
+    from benchmark import symmetric_eval as se
+    from retrain_v1_1.src.asoca_zeroshot import asoca_done_keys
+    from retrain_v1_1.src.cache import case_cache_dir, save_cached_case_atomic
+    from retrain_v1_1.src.transforms import compute_transform_hash
+
+    # 1. Verify truncated CSV tail recovery for both ImageCAS int IDs and ASOCA string IDs
+    ic_csv = tmp_path / "test_per_case_modern.csv"
+    se.append_rows(
+        ic_csv,
+        [{"model": "swinunetr_v1_1", "case_id": 851, "recipe": r, "dice": 0.8} for r in RECIPES_V11],
+    )
+    with open(ic_csv, "ab") as f:
+        f.write(b"swinunetr_v1_1,852,R1_raw_1pass,0.7")  # simulate crash mid-line (no trailing newline)
+    assert se.done_keys(ic_csv, rows_per_case=len(RECIPES_V11)) == {("swinunetr_v1_1", 851)}
+
+    as_csv = tmp_path / "asoca_per_case_modern.csv"
+    se.append_rows(
+        as_csv,
+        [{"model": "mednext_s_v1_1", "case_id": "Diseased_1", "recipe": r, "dice": 0.45} for r in RECIPES_V11],
+    )
+    with open(as_csv, "ab") as f:
+        f.write(b"mednext_s_v1_1,Diseased_2,R1_raw_1pass")  # truncated tail
+    assert asoca_done_keys(as_csv, rows_per_case=len(RECIPES_V11)) == {("mednext_s_v1_1", "Diseased_1")}
+
+    # 2. Verify atomic epoch pause -> resume -> DONE.flag -> idempotent skip on synthetic CPU cache
+    base_sa = yaml.safe_load((REPO_ROOT / "retrain_v1_1" / "configs" / "strategy_a.yaml").read_text(encoding="utf-8"))
+    pre_cfg = dict(base_sa["preprocessing"])
+    pre_cfg["patch_size_xyz"] = [32, 32, 32]
+    tf_hash = compute_transform_hash(pre_cfg)
+    cache_root = tmp_path / "cache"
+    cdir = case_cache_dir(cache_root, tf_hash)
+    rng = np.random.default_rng(7)
+    for cid in (1, 2):
+        img = rng.normal(0.0, 1.0, size=(1, 32, 32, 32)).astype(np.float16)
+        lbl = np.zeros((1, 32, 32, 32), dtype=np.uint8)
+        lbl[0, 10:22, 10:22, 10:22] = 1
+        fg = np.argwhere(lbl[0] > 0).astype(np.int16)
+        bg = np.argwhere(lbl[0] == 0)[:200].astype(np.int16)
+        save_cached_case_atomic(
+            cdir, cid, img, lbl, fg, bg, {"case_id": cid, "transform_sha256": tf_hash}
+        )
+
+    strategy_cfg = {
+        "study": {"seed": 42},
+        "preprocessing": pre_cfg,
+        "augmentations": {"enable": False},
+        "training": {
+            "epochs": 2,
+            "steps_per_epoch": 1,
+            "batch_size": 1,
+            "lr": 3e-4,
+            "weight_decay": 1e-5,
+            "warmup_epochs": 1,
+            "eta_min": 1e-6,
+            "grad_clip_norm": 1.0,
+            "val_interval_epochs": 1,
+            "foreground_ratio": 0.5,
+            "num_workers": 0,
+            "amp_dtype": "float32",
+            "val_sw_overlap": 0.25,
+            "val_sw_mode": "gaussian",
+            "val_sw_batch_size": 1,
+        },
+        "evaluation": {"roi_size_xyz": [32, 32, 32]},
+    }
+    model_spec = {
+        "name": "mednext_s_v1_1",
+        "arch": "mednext_s",
+        "kernel_size": 3,
+        "enable_ds": True,
+        "ds_weights": [0.5, 0.25, 0.125, 0.0625],
+        "use_checkpoint": False,
+    }
+    ckpt_dir = tmp_path / "modern_baselines_v1_1" / "checkpoints" / "mednext_s_v1_1"
+    log_dir = tmp_path / "modern_baselines_v1_1" / "logs" / "mednext_s_v1_1"
+    q_status = tmp_path / "modern_baselines_v1_1" / "logs" / "queue_status_modern.json"
+
+    # Run epoch 1 only (simulate pause/interruption)
+    res_p1 = q1.train_modern_model(
+        strategy_cfg, model_spec, cache_root, ckpt_dir, log_dir, [1], [2],
+        device_str="cpu", queue_status_path=q_status, stop_after_epoch=1,
+    )
+    assert res_p1["paused_after_epoch"] == 1
+    assert (ckpt_dir / "latest_state.pt").is_file()
+    assert not (ckpt_dir / "DONE.flag").is_file()
+
+    # Resume cleanly -> runs epoch 2 and writes DONE.flag + best_model.pth + final_epoch2.pth
+    res_done = q1.train_modern_model(
+        strategy_cfg, model_spec, cache_root, ckpt_dir, log_dir, [1], [2],
+        device_str="cpu", queue_status_path=q_status,
+    )
+    assert res_done["epochs_completed"] == 2
+    assert (ckpt_dir / "DONE.flag").is_file()
+    assert (ckpt_dir / "best_model.pth").is_file()
+    assert (ckpt_dir / "final_epoch2.pth").is_file()
+    assert (log_dir / "train_manifest.json").is_file()
+    log_df = pd.read_csv(log_dir / "train_log.csv")
+    assert list(log_df["epoch"]) == [1, 2]
+
+    # Third call is an immediate idempotent skip
+    res_skip = q1.train_modern_model(
+        strategy_cfg, model_spec, cache_root, ckpt_dir, log_dir, [1], [2],
+        device_str="cpu", queue_status_path=q_status,
+    )
+    assert res_skip["best_model_sha256"] == res_done["best_model_sha256"]
