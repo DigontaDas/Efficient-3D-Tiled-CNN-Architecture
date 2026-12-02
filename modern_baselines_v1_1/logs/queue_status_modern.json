@@ -1,0 +1,11 @@
+{
+  "best_epoch": 40,
+  "best_val_dice": 0.7280124362452673,
+  "current_model": "mednext_s_v1_1",
+  "epoch": 47,
+  "free_disk_gb": 263.29,
+  "last_train_loss": 0.361072,
+  "state": "running",
+  "total_epochs": 200,
+  "updated_utc": "2026-12-02T05:39:25Z"
+}

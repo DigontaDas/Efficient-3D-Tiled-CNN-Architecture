@@ -1,0 +1,39 @@
+{
+  "arch": "swinunetr",
+  "best_epoch": 200,
+  "best_model_path": "C:\\Thesis_RASNET\\modern_baselines_v1_1\\checkpoints\\swinunetr_v1_1\\best_model.pth",
+  "best_model_sha256": "2840c9fccdd53c1a011e7a8016a90fd9b5c50dc97fe3124b502f2ea52f3753bd",
+  "best_val_dice": 0.7848579047426433,
+  "cfg_sha256": "c4c77481e7f59e68c1b39732ca784c12d435f68253f04c0fb70b7b1bd95e45be",
+  "completed_utc": "2026-12-02T01:48:02Z",
+  "env": {
+    "SimpleITK": "2.5.7",
+    "cc3d": "4.1.1",
+    "cuda": "12.6",
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "monai": "1.6.1",
+    "nnunetv2": "2.8.1",
+    "numpy": "2.5.4",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.3",
+    "torch": "2.14.1+cu126"
+  },
+  "epochs_completed": 200,
+  "final_model_path": "C:\\Thesis_RASNET\\modern_baselines_v1_1\\checkpoints\\swinunetr_v1_1\\final_epoch200.pth",
+  "final_model_sha256": "2840c9fccdd53c1a011e7a8016a90fd9b5c50dc97fe3124b502f2ea52f3753bd",
+  "git": {
+    "code_paths": [
+      "retrain_v1_1/src",
+      "retrain_v1_1/configs",
+      "benchmark"
+    ],
+    "commit": "01831c5827a7ce55fee30a86ebec56027055b81b",
+    "dirty_any": true,
+    "dirty_code": false
+  },
+  "model": "swinunetr_v1_1",
+  "n_params": 62186708,
+  "protocol_version": "q1-modern-baselines-v1.1",
+  "seed": 42,
+  "transform_sha256": "ac5dfd145db81bfa701d78517bcd46251097c37298ee7ac0a275a44306d8307a"
+}
